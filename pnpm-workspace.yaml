@@ -2,17 +2,16 @@ allowBuilds:
   esbuild: true
   sharp: true
 
-# Transitive advisories pulled in by @lhci/cli (dev-only; never shipped).
-# Dependabot cannot resolve patched versions inside that tree, so it fails its
-# update run on every schedule. Pin to the lowest non-vulnerable releases
-# instead: uuid >= 11.1.1 is outside every affected range and stays
-# CommonJS-capable, and tmp >= 0.2.4 fixes the path-traversal advisory.
+# Transitive advisories that Dependabot cannot resolve on its own because the
+# parent package still pins a vulnerable major. Pin the patched releases here
+# instead, keeping each override scoped to the dependency path that needs it.
 overrides:
-  uuid: ^11.1.1
-  tmp: ^0.2.4
+  # svgo@4.1.0 pins css-select@6 and css-what@7, both with open advisories.
+  # css-select@7 resolves the patched domutils@4.1.x and css-what@8.1.x and
+  # exposes the same ESM API svgo imports; svgo's own css-what pin is moved to
+  # the patched 8.1.x as well.
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
 
-# Two extract-zip advisories remain open and cannot be overridden:
-# GHSA-7pqw-9j4j-h8q3 and GHSA-jmr9-qjv8-65gv. The advisory covers <= 2.0.1 and
-# 2.0.1 is the newest release, so no patched version exists. Treated as waiting
-# for an upstream release rather than dismissed, so the alerts stay visible and
-# the reasoning is readable.
+  # sharp and astro resolve semver@7.8.5; 7.8.6 is the first patched 7.x release.
+  "semver@^7.0.0": ^7.8.6
